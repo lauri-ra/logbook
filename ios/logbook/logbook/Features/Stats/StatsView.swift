@@ -2,12 +2,14 @@
 //  StatsView.swift
 //  logbook
 //
-//  Stats tab: discipline toggle + headline numbers computed live from all live
-//  attempts via the pure StatsCalculator. Swift Charts arrive in Phase 6.
+//  Stats tab: discipline toggle, headline numbers, and Swift Charts (weekly
+//  attempt volume + hardest-send trend), all computed live from live attempts
+//  via the pure StatsCalculator.
 //
 
 import SwiftUI
 import SwiftData
+import Charts
 
 struct StatsView: View {
     @State private var discipline: Discipline = .sport
@@ -19,6 +21,11 @@ struct StatsView: View {
         StatsCalculator.compute(attempts: attempts, discipline: discipline)
     }
 
+    /// Ordered grade ladder for the selected discipline; the trend chart plots a
+    /// grade's ladder index so the axis is ordinal.
+    private var gradeOptions: [String] { discipline.gradeOptions }
+    private func gradeIndex(_ raw: String) -> Int { gradeOptions.firstIndex(of: raw) ?? 0 }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -28,15 +35,6 @@ struct StatsView: View {
                 .pickerStyle(.segmented)
                 .listRowBackground(Color.clear)
 
-                Section("Headline") {
-                    LabeledContent("Attempts", value: "\(stats.totalAttempts)")
-                    LabeledContent("Sends", value: "\(stats.totalSends)")
-                    LabeledContent("Send rate",
-                                   value: stats.sendRate.formatted(.percent.precision(.fractionLength(0))))
-                    LabeledContent("Hardest send", value: stats.hardestSend ?? "—")
-                    LabeledContent("Hardest flash", value: stats.hardestFlash ?? "—")
-                }
-
                 if stats.totalAttempts == 0 {
                     ContentUnavailableView(
                         "No data yet",
@@ -44,9 +42,66 @@ struct StatsView: View {
                         description: Text("Log some \(discipline.label.lowercased()) attempts to see stats.")
                     )
                     .listRowBackground(Color.clear)
+                } else {
+                    headline
+                    weeklyVolumeChart
+                    gradeTrendChart
                 }
             }
             .navigationTitle("Stats")
+        }
+    }
+
+    private var headline: some View {
+        Section("Headline") {
+            LabeledContent("Attempts", value: "\(stats.totalAttempts)")
+            LabeledContent("Sends", value: "\(stats.totalSends)")
+            LabeledContent("Send rate",
+                           value: stats.sendRate.formatted(.percent.precision(.fractionLength(0))))
+            LabeledContent("Hardest send", value: stats.hardestSend ?? "—")
+            LabeledContent("Hardest flash", value: stats.hardestFlash ?? "—")
+        }
+    }
+
+    private var weeklyVolumeChart: some View {
+        Section("Weekly volume") {
+            Chart(stats.weeklyVolume) { point in
+                BarMark(
+                    x: .value("Week", point.weekStart, unit: .weekOfYear),
+                    y: .value("Attempts", point.count)
+                )
+                .foregroundStyle(Color.accentColor)
+            }
+            .frame(height: 200)
+        }
+    }
+
+    @ViewBuilder
+    private var gradeTrendChart: some View {
+        if !stats.maxGradeTrend.isEmpty {
+            let indices = Set(stats.maxGradeTrend.map { gradeIndex($0.hardestSendGrade) }).sorted()
+            Section("Hardest send by week") {
+                Chart(stats.maxGradeTrend) { point in
+                    let y = gradeIndex(point.hardestSendGrade)
+                    LineMark(
+                        x: .value("Week", point.weekStart, unit: .weekOfYear),
+                        y: .value("Grade", y)
+                    )
+                    PointMark(
+                        x: .value("Week", point.weekStart, unit: .weekOfYear),
+                        y: .value("Grade", y)
+                    )
+                }
+                .chartYAxis {
+                    AxisMarks(position: .leading, values: indices) { value in
+                        AxisGridLine()
+                        if let index = value.as(Int.self), gradeOptions.indices.contains(index) {
+                            AxisValueLabel { Text(gradeOptions[index]) }
+                        }
+                    }
+                }
+                .frame(height: 200)
+            }
         }
     }
 }
