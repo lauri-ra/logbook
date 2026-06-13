@@ -27,7 +27,11 @@ struct RouteListView: View {
     var body: some View {
         NavigationStack {
             List(filtered) { route in
-                RouteRow(route: route)
+                NavigationLink {
+                    RouteDetailView(route: route)
+                } label: {
+                    RouteRow(route: route)
+                }
             }
             .overlay {
                 if routes.isEmpty {
