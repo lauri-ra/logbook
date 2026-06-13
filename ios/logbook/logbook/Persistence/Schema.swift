@@ -23,5 +23,10 @@ enum SchemaV1: VersionedSchema {
 
 enum AppSchema {
     /// The current schema used to build model containers.
-    static var current: Schema { Schema(versionedSchema: SchemaV1.self) }
+    ///
+    /// Built once (`let`, not a computed property): every `Schema(versionedSchema:)`
+    /// creates fresh CoreData entity descriptions for the same @Model classes, and
+    /// registering many of them in one process traps SwiftData. Reusing a single
+    /// Schema instance across all containers avoids that.
+    static let current: Schema = Schema(versionedSchema: SchemaV1.self)
 }
