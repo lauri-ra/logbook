@@ -16,6 +16,7 @@ struct SessionDetailView: View {
 
     @State private var showingAdd = false
     @State private var showingBatch = false
+    @State private var showingWellness = false
     @State private var editingAttempt: Attempt?
     @State private var errorMessage: String?
 
@@ -38,6 +39,11 @@ struct SessionDetailView: View {
                 LabeledContent("Date", value: session.date.formatted(date: .abbreviated, time: .omitted))
                 LabeledContent("Location", value: "\(session.locationName) · \(session.locationType.label)")
                 WellnessSummary(session: session)
+                Button {
+                    showingWellness = true
+                } label: {
+                    Label("Edit wellness & timing", systemImage: "square.and.pencil")
+                }
             }
 
             if groups.isEmpty {
@@ -89,6 +95,9 @@ struct SessionDetailView: View {
         }
         .sheet(isPresented: $showingBatch) {
             BatchEntrySheet(session: session)
+        }
+        .sheet(isPresented: $showingWellness) {
+            WellnessEditorSheet(session: session)
         }
         .sheet(item: $editingAttempt) { attempt in
             EditAttemptSheet(attempt: attempt)
