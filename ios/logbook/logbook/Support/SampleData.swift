@@ -25,6 +25,14 @@ enum SampleData {
         return store
     }()
 
+    /// Seed sample data into a real (on-disk) store only if it is empty. Used by
+    /// UI tests via the `-uiTestSeed` launch argument; never called in normal use.
+    static func seedIfEmpty(_ store: AppDataStore) {
+        let routeCount = (try? store.context.fetchCount(FetchDescriptor<Route>())) ?? 0
+        guard routeCount == 0 else { return }
+        try? populate(store)
+    }
+
     private static func populate(_ store: AppDataStore) throws {
         let session = try store.sessionForToday(locationType: .indoor, locationName: "Boulder House")
         try store.updateSession(

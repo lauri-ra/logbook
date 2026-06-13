@@ -20,7 +20,13 @@ struct logbookApp: App {
         do {
             let container = try ModelContainer(for: AppSchema.current)
             self.container = container
-            _dataStore = State(initialValue: AppDataStore(container: container))
+            let store = AppDataStore(container: container)
+            _dataStore = State(initialValue: store)
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("-uiTestSeed") {
+                SampleData.seedIfEmpty(store)
+            }
+            #endif
         } catch {
             fatalError("Failed to create the model container: \(error)")
         }
