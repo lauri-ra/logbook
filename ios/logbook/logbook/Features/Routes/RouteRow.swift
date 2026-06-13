@@ -11,17 +11,20 @@ struct RouteRow: View {
     let route: Route
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(route.name)
-                .font(.headline)
-            HStack(spacing: 8) {
-                Text(route.gradeRaw)
+        HStack(spacing: 12) {
+            GradePill(grade: route.gradeRaw)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(route.name)
+                    .font(.headline)
+                    .fontDesign(.rounded)
                 Text(route.discipline.label)
-                Spacer()
-                Text(AscentDerivation.status(route.attempts).label)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
-            .font(.caption)
-            .foregroundStyle(.secondary)
+            Spacer()
+            Text(AscentDerivation.status(route.attempts).label)
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
     }
 }

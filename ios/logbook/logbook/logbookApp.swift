@@ -16,6 +16,7 @@ struct logbookApp: App {
     @State private var dataStore: AppDataStore
 
     init() {
+        Appearance.configure()
         do {
             let container = try ModelContainer(for: AppSchema.current)
             self.container = container
@@ -29,6 +30,7 @@ struct logbookApp: App {
         WindowGroup {
             RootTabView()
                 .environment(dataStore)
+                .tint(Color("AccentColor"))
         }
         .modelContainer(container)
     }

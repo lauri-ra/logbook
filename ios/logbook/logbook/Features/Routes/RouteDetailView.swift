@@ -37,7 +37,7 @@ struct RouteDetailView: View {
     var body: some View {
         List {
             Section("Overview") {
-                LabeledContent("Grade", value: route.gradeRaw)
+                LabeledContent("Grade") { GradePill(grade: route.gradeRaw) }
                 LabeledContent("Discipline", value: route.discipline.label)
                 if let angle = route.wallAngle {
                     LabeledContent("Wall angle", value: angle.label)

@@ -12,8 +12,8 @@ struct AttemptRow: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: icon)
-                .foregroundStyle(color)
+            Image(systemName: attempt.result.symbolName)
+                .foregroundStyle(attempt.result.tint)
             Text(attempt.result.label)
             if let style = attempt.style {
                 Text("· \(style.label)")
@@ -22,21 +22,5 @@ struct AttemptRow: View {
             Spacer()
         }
         .font(.subheadline)
-    }
-
-    private var icon: String {
-        switch attempt.result {
-        case .sent: "checkmark.circle.fill"
-        case .hung: "pause.circle.fill"
-        case .fell: "xmark.circle"
-        }
-    }
-
-    private var color: Color {
-        switch attempt.result {
-        case .sent: .green
-        case .hung: .orange
-        case .fell: .secondary
-        }
     }
 }

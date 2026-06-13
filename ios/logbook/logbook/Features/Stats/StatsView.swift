@@ -54,12 +54,13 @@ struct StatsView: View {
 
     private var headline: some View {
         Section("Headline") {
-            LabeledContent("Attempts", value: "\(stats.totalAttempts)")
-            LabeledContent("Sends", value: "\(stats.totalSends)")
-            LabeledContent("Send rate",
-                           value: stats.sendRate.formatted(.percent.precision(.fractionLength(0))))
-            LabeledContent("Hardest send", value: stats.hardestSend ?? "—")
-            LabeledContent("Hardest flash", value: stats.hardestFlash ?? "—")
+            LabeledContent("Attempts") { Text("\(stats.totalAttempts)").statValue() }
+            LabeledContent("Sends") { Text("\(stats.totalSends)").statValue() }
+            LabeledContent("Send rate") {
+                Text(stats.sendRate.formatted(.percent.precision(.fractionLength(0)))).statValue()
+            }
+            LabeledContent("Hardest send") { Text(stats.hardestSend ?? "—").statValue() }
+            LabeledContent("Hardest flash") { Text(stats.hardestFlash ?? "—").statValue() }
         }
     }
 
@@ -87,10 +88,12 @@ struct StatsView: View {
                         x: .value("Week", point.weekStart, unit: .weekOfYear),
                         y: .value("Grade", y)
                     )
+                    .foregroundStyle(Color.clay)
                     PointMark(
                         x: .value("Week", point.weekStart, unit: .weekOfYear),
                         y: .value("Grade", y)
                     )
+                    .foregroundStyle(Color.clay)
                 }
                 .chartYAxis {
                     AxisMarks(position: .leading, values: indices) { value in

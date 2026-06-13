@@ -60,6 +60,7 @@ struct SessionRow: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(session.locationName)
                 .font(.headline)
+                .fontDesign(.rounded)
             HStack(spacing: 12) {
                 Text(session.date, style: .date)
                 Text(session.locationType.label)

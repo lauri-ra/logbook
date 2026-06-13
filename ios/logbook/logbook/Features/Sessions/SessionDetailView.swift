@@ -120,10 +120,10 @@ private struct RouteGroupHeader: View {
     let route: Route
 
     var body: some View {
-        HStack {
+        HStack(spacing: 8) {
+            GradePill(grade: route.gradeRaw)
             Text(route.name)
-            Text(route.gradeRaw)
-                .foregroundStyle(.secondary)
+                .fontDesign(.rounded)
             Spacer()
             Text(AscentDerivation.status(route.attempts).label)
                 .foregroundStyle(.secondary)
