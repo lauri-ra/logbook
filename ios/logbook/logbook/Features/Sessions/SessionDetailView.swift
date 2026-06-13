@@ -15,6 +15,7 @@ struct SessionDetailView: View {
     let session: ClimbSession
 
     @State private var showingAdd = false
+    @State private var showingBatch = false
     @State private var editingAttempt: Attempt?
     @State private var errorMessage: String?
 
@@ -71,13 +72,23 @@ struct SessionDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button { showingAdd = true } label: {
-                    Label("Add attempt", systemImage: "plus")
+                Menu {
+                    Button { showingAdd = true } label: {
+                        Label("Log attempt", systemImage: "plus")
+                    }
+                    Button { showingBatch = true } label: {
+                        Label("Batch entry", systemImage: "square.stack.3d.up")
+                    }
+                } label: {
+                    Label("Add", systemImage: "plus")
                 }
             }
         }
         .sheet(isPresented: $showingAdd) {
             LogToSessionSheet(session: session)
+        }
+        .sheet(isPresented: $showingBatch) {
+            BatchEntrySheet(session: session)
         }
         .sheet(item: $editingAttempt) { attempt in
             EditAttemptSheet(attempt: attempt)
