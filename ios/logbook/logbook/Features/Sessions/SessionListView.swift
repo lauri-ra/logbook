@@ -19,7 +19,11 @@ struct SessionListView: View {
     var body: some View {
         NavigationStack {
             List(sessions) { session in
-                SessionRow(session: session)
+                NavigationLink {
+                    SessionDetailView(session: session)
+                } label: {
+                    SessionRow(session: session)
+                }
             }
             .overlay {
                 if sessions.isEmpty {
