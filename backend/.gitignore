@@ -1,0 +1,8 @@
+# Compiled binary
+/server
+
+# Local environment
+.env
+
+# Test / coverage output
+*.out

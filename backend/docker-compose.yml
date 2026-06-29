@@ -1,0 +1,23 @@
+# Local Postgres for development and tests.
+# Connection string (matches .env.example):
+#   postgres://logbook:logbook@localhost:5432/logbook?sslmode=disable
+services:
+  postgres:
+    image: postgres:17
+    container_name: logbook-postgres
+    environment:
+      POSTGRES_USER: logbook
+      POSTGRES_PASSWORD: logbook
+      POSTGRES_DB: logbook
+    ports:
+      - "5432:5432"
+    volumes:
+      - logbook-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U logbook -d logbook"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  logbook-pgdata:
