@@ -1,13 +1,11 @@
 // Command server is the Logbook sync backend.
 //
-// Phase B0: a minimal net/http service exposing GET /health. Database wiring,
-// validation, auth, and the sync endpoints arrive in later phases — see
-// docs/backend-implementation-plan.md.
+// It connects to Postgres, then serves /health and the authenticated
+// /sync/push endpoint. See docs/backend-implementation-plan.md.
 package main
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"log"
 	"net/http"
@@ -15,6 +13,9 @@ import (
 	"os/signal"
 	"syscall"
 	"time"
+
+	"github.com/lauri-ra/logbook/backend/internal/db"
+	"github.com/lauri-ra/logbook/backend/internal/server"
 )
 
 func main() {
@@ -23,18 +24,29 @@ func main() {
 	if port == "" {
 		port = "8080"
 	}
+	dbURL := os.Getenv("DATABASE_URL")
+	if dbURL == "" {
+		log.Fatal("DATABASE_URL is required")
+	}
+	token := os.Getenv("API_TOKEN")
+	if token == "" {
+		log.Fatal("API_TOKEN is required (guards /sync/*)")
+	}
 
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /health", handleHealth)
+	ctx := context.Background()
+	pool, err := db.Connect(ctx, dbURL)
+	if err != nil {
+		log.Fatalf("connect db: %v", err)
+	}
+	defer pool.Close()
 
 	srv := &http.Server{
 		Addr:         ":" + port,
-		Handler:      mux,
+		Handler:      server.New(pool, token),
 		ReadTimeout:  5 * time.Second,
 		WriteTimeout: 10 * time.Second,
 	}
 
-	// Serve in the background so main can wait for a shutdown signal.
 	go func() {
 		log.Printf("listening on :%s", port)
 		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
@@ -43,9 +55,9 @@ func main() {
 	}()
 
 	// Cloud Run sends SIGTERM before stopping the instance; shut down cleanly.
-	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	sigCtx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
-	<-ctx.Done()
+	<-sigCtx.Done()
 
 	log.Println("shutting down")
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
@@ -53,12 +65,4 @@ func main() {
 	if err := srv.Shutdown(shutdownCtx); err != nil {
 		log.Fatalf("shutdown error: %v", err)
 	}
-}
-
-// handleHealth is an unauthenticated liveness check. A DB-reachable check is
-// added once the database is wired in Phase B1.
-func handleHealth(w http.ResponseWriter, _ *http.Request) {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	_ = json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
 }
