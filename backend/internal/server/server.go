@@ -21,6 +21,7 @@ func New(pool *pgxpool.Pool, token string) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", s.handleHealth)
 	mux.Handle("POST /sync/push", s.bearerAuth(http.HandlerFunc(s.handlePush)))
+	mux.Handle("GET /sync/pull", s.bearerAuth(http.HandlerFunc(s.handlePull)))
 	return mux
 }
 

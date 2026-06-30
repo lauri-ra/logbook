@@ -66,3 +66,61 @@ func pgTextEnum[T ~string](v *T) pgtype.Text {
 	}
 	return pgtype.Text{String: string(*v), Valid: true}
 }
+
+// Reverse converters (pgtype -> wire), used by the pull endpoint to map db rows
+// back into the api payload shapes.
+
+func uuidStr(u pgtype.UUID) string {
+	if !u.Valid {
+		return ""
+	}
+	return uuid.UUID(u.Bytes).String()
+}
+
+func uuidStrPtr(u pgtype.UUID) *string {
+	if !u.Valid {
+		return nil
+	}
+	s := uuid.UUID(u.Bytes).String()
+	return &s
+}
+
+func timeVal(t pgtype.Timestamptz) time.Time { return t.Time }
+
+func timePtr(t pgtype.Timestamptz) *time.Time {
+	if !t.Valid {
+		return nil
+	}
+	return &t.Time
+}
+
+func intPtr(i pgtype.Int4) *int {
+	if !i.Valid {
+		return nil
+	}
+	v := int(i.Int32)
+	return &v
+}
+
+func strPtr(t pgtype.Text) *string {
+	if !t.Valid {
+		return nil
+	}
+	return &t.String
+}
+
+func boolPtr(b pgtype.Bool) *bool {
+	if !b.Valid {
+		return nil
+	}
+	return &b.Bool
+}
+
+// enumPtr converts an optional pgtype.Text into a typed string enum pointer.
+func enumPtr[T ~string](t pgtype.Text) *T {
+	if !t.Valid {
+		return nil
+	}
+	v := T(t.String)
+	return &v
+}
