@@ -2,10 +2,10 @@
 
 FROM golang:1.26 AS build
 WORKDIR /src
-# go.sum is added in Phase B1 once external deps exist.
-COPY go.mod ./
+COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
+# Migrations are embedded via //go:embed, so the binary self-migrates.
 RUN CGO_ENABLED=0 GOOS=linux go build -o /bin/server .
 
 FROM gcr.io/distroless/static-debian12:nonroot
